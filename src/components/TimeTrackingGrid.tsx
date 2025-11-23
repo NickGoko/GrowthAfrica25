@@ -65,6 +65,25 @@ export const TimeTrackingGrid: React.FC<TimeTrackingGridProps> = ({
     return getTaskTotal(role.id, month, taskId);
   };
 
+  // Calculate total hours for all tasks in the month
+  const getTotalTaskHours = (): number => {
+    let total = 0;
+    for (const category of role.taskCategories) {
+      for (const task of category.tasks) {
+        total += getTaskTotal(role.id, month, task.id);
+      }
+    }
+    return total;
+  };
+
+  // Calculate contribution percentage for a task
+  const getContributionPercentage = (taskId: string): number => {
+    const totalHours = getTotalTaskHours();
+    if (totalHours === 0) return 0;
+    const taskHours = getTaskTotal(role.id, month, taskId);
+    return (taskHours / totalHours) * 100;
+  };
+
   // Calculate non-work type totals
   const getNonWorkTypeTotal = (type: NonWorkType): number => {
     let total = 0;
@@ -155,8 +174,10 @@ export const TimeTrackingGrid: React.FC<TimeTrackingGridProps> = ({
                   <td className="border border-slate-300 px-2 py-1 text-slate-600 text-xs">
                     {task.description}
                   </td>
-                  <td className="border border-slate-300 px-2 py-1 text-center text-slate-500">
-                    {/* Contribution % would go here */}
+                  <td className="border border-slate-300 px-2 py-1 text-center text-slate-500 text-xs">
+                    {getContributionPercentage(task.id) > 0
+                      ? `${getContributionPercentage(task.id).toFixed(1)}%`
+                      : ''}
                   </td>
                   {/* Weekly Plan Hours */}
                   {weeks.map((_, weekIdx) => (
